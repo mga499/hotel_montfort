@@ -181,53 +181,110 @@
   .signature { text-align: center; font-size: 0.7rem; color: #6f6b63; padding-bottom: 10px; letter-spacing: 0.5px; }
   .signature b { color: var(--or); font-weight: 600; }
 
-  /* ---------- Planning en direct ---------- */
+  /* ---------- Planning : calendrier par mois ---------- */
   .planning {
     width: 400px; height: 100%;
     display: flex; flex-direction: column; overflow: hidden;
     animation: arrivee 1s 0.2s cubic-bezier(.2,.9,.3,1.2) both;
   }
-  .planning .entete { transform: none; }
-  .planning .sous-titre { font-size: 0.78rem; color: var(--doux); margin-top: 2px; }
-  .legende { display: flex; gap: 14px; padding: 12px 20px 4px; font-size: 0.72rem; color: var(--doux); flex-wrap: wrap; }
-  .legende i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
-  .grille {
-    flex: 1; overflow-y: auto; padding: 8px 16px 16px;
+  .entete-cal { display: flex; align-items: center; gap: 8px; padding: 20px 16px 12px 22px; }
+  .mois-titre { flex: 1; min-width: 0; }
+  .mois-titre .titre { font-size: 1.7rem; line-height: 1.15; text-transform: capitalize; }
+  .mois-titre .statut { white-space: nowrap; }
+  .fleche, .auj {
+    font: inherit; color: var(--or-clair); cursor: pointer;
+    background: rgba(212,175,55,0.08); border: 1px solid var(--bord);
+    transition: all 0.2s;
+  }
+  .fleche { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; }
+  .auj { font-size: 0.72rem; padding: 8px 11px; border-radius: 999px; flex-shrink: 0; }
+  .fleche:hover, .auj:hover { background: rgba(212,175,55,0.2); transform: translateY(-2px); }
+
+  /* Jours de la semaine + grille du mois */
+  .semaine, .mois { display: grid; grid-template-columns: repeat(7, 1fr); padding: 0 12px; }
+  .semaine { font-size: 0.7rem; color: var(--doux); text-align: center; padding-bottom: 4px; }
+  .semaine .sam { color: #8ab4ff; }
+  .semaine .dim { color: #f08a8a; }
+  .mois { padding-bottom: 10px; touch-action: pan-y; }
+  .mois.vers-suivant   { animation: glisse-gauche 0.28s ease-out; }
+  .mois.vers-precedent { animation: glisse-droite 0.28s ease-out; }
+  @keyframes glisse-gauche { from { opacity: 0; transform: translateX(26px); } }
+  @keyframes glisse-droite { from { opacity: 0; transform: translateX(-26px); } }
+
+  .jour {
+    font: inherit; color: var(--texte); background: none; border: none; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 4px 0 6px; border-radius: 12px;
+    transition: background 0.2s;
+  }
+  .jour:hover { background: rgba(255,255,255,0.05); }
+  .jour .num {
+    width: 27px; height: 27px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 0.82rem;
+  }
+  .jour.sam .num { color: #8ab4ff; }
+  .jour.dim .num { color: #f08a8a; }
+  .jour.hors .num { color: #55524b; }
+  .jour.hors .bandes { opacity: 0.35; }
+  .jour.auj .num {
+    background: linear-gradient(135deg, var(--or), #a8841f);
+    color: #14110a; font-weight: 700;
+    box-shadow: 0 4px 12px rgba(212,175,55,0.4);
+  }
+  .jour.choisi { background: rgba(212,175,55,0.12); box-shadow: 0 0 0 1px var(--bord) inset; }
+  .jour.flash { animation: flash 1.6s ease-out; }
+  @keyframes flash {
+    0%   { box-shadow: 0 0 0 0 rgba(212,175,55,0.9) inset; background: rgba(212,175,55,0.5); }
+    100% { box-shadow: 0 0 0 1px rgba(212,175,55,0.35) inset; }
+  }
+
+  /* Petites barres de couleur sous chaque jour */
+  .bandes { width: 100%; display: flex; flex-direction: column; gap: 2px; }
+  .bande { display: block; height: 4px; }
+  .bande.nuit.debut { margin-left: 5px; border-radius: 3px 0 0 3px; }
+  .bande.nuit.fin { margin-right: 5px; border-radius: 0 3px 3px 0; }
+  .bande.nuit.debut.fin { border-radius: 3px; }
+  .bande.point { width: 12px; margin: 0 auto; border-radius: 3px; }
+
+  /* Détail du jour choisi */
+  .detail {
+    flex: 1; overflow-y: auto; padding: 14px 18px 16px;
+    border-top: 1px solid rgba(212,175,55,0.18);
     scrollbar-width: thin; scrollbar-color: rgba(212,175,55,0.3) transparent;
   }
-  table { width: 100%; border-collapse: separate; border-spacing: 0 6px; }
-  th {
-    font-size: 0.7rem; font-weight: 500; color: var(--doux);
-    text-align: center; padding-bottom: 2px; position: sticky; top: 0;
-    background: rgba(14,16,24,0.92);
-  }
-  th:first-child { text-align: left; }
-  td.jour { font-size: 0.8rem; white-space: nowrap; padding-right: 6px; }
-  td.jour b { color: var(--or-clair); font-weight: 600; }
-  td.case { text-align: center; padding: 2px 3px; }
+  .detail h3 { font-family: "Cormorant Garamond", serif; font-weight: 700; font-size: 1.25rem; color: var(--or-clair); }
+  .detail h3::first-letter { text-transform: uppercase; }
+  .petit { font-size: 0.68rem; color: var(--doux); margin: 12px 0 7px; letter-spacing: 0.6px; text-transform: uppercase; }
+  .dispos { display: flex; flex-wrap: wrap; gap: 6px; }
   .pastille {
-    display: inline-block; min-width: 38px; padding: 6px 0; border-radius: 10px;
-    font-size: 0.78rem; font-weight: 600;
-    background: rgba(255,255,255,0.04); border: 1px solid;
-    transition: all 0.4s;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 999px;
+    font-size: 0.74rem; font-weight: 600; border: 1px solid;
   }
+  .pastille .puce { width: 7px; height: 7px; border-radius: 50%; }
   .pastille.libre   { color: var(--libre);   border-color: rgba(74,222,128,0.35); background: rgba(74,222,128,0.08); }
   .pastille.presque { color: var(--presque); border-color: rgba(243,181,74,0.4);  background: rgba(243,181,74,0.1); }
   .pastille.complet { color: var(--complet); border-color: rgba(239,91,91,0.4);   background: rgba(239,91,91,0.1); }
-  .pastille.flash { animation: flash 1.4s ease-out; }
-  @keyframes flash {
-    0%   { transform: scale(1); box-shadow: 0 0 0 0 rgba(212,175,55,0.9); }
-    35%  { transform: scale(1.3); box-shadow: 0 0 0 6px rgba(212,175,55,0.35); }
-    100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(212,175,55,0); }
+  .evenement {
+    display: flex; gap: 10px; padding: 9px 12px; margin-bottom: 6px;
+    border-radius: 14px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.07);
   }
-  .info-planning { text-align: center; font-size: 0.7rem; color: #6f6b63; padding: 0 16px 12px; }
+  .evenement .trait { width: 4px; border-radius: 2px; flex-shrink: 0; }
+  .evenement .quoi { font-size: 0.86rem; font-weight: 500; }
+  .evenement .infos { font-size: 0.74rem; color: var(--doux); margin-top: 1px; }
+  .badge {
+    font-size: 0.62rem; font-weight: 700; color: #14110a; background: var(--or);
+    padding: 2px 7px; border-radius: 999px; margin-left: 8px; vertical-align: middle;
+  }
+  .rien { font-size: 0.82rem; color: var(--doux); }
 
   /* ---------- Téléphone et petit écran ---------- */
   @media (max-width: 900px) {
     body { overflow-y: auto; align-items: flex-start; padding: 16px 0; perspective: none; }
     .conteneur { flex-direction: column; height: auto; }
     .scene { height: min(640px, calc(100vh - 32px)); }
-    .planning { width: min(440px, calc(100vw - 32px)); height: 520px; }
+    .planning { width: min(440px, calc(100vw - 32px)); height: auto; min-height: 560px; }
+    .detail { overflow: visible; }
   }
   @media (max-width: 500px) {
     .halo { width: 320px; height: 320px; }
@@ -282,26 +339,24 @@
     </div>
   </div>
 
-  <!-- ===== PLANNING EN DIRECT ===== -->
+  <!-- ===== PLANNING : CALENDRIER PAR MOIS ===== -->
   <div class="planning">
-    <div class="entete">
-      <div class="logo">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="3" stroke="#d4af37" stroke-width="1.6"/><path d="M3 10 H21 M8 3 V7 M16 3 V7" stroke="#d4af37" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <div class="entete-cal">
+      <div class="mois-titre">
+        <div class="titre" id="moisNom">&nbsp;</div>
+        <div class="statut"><span class="point-vert"></span><span id="moisAnnee"></span><span>· En direct</span></div>
       </div>
-      <div>
-        <div class="titre">Planning</div>
-        <div class="statut"><span class="point-vert"></span>Mis à jour en direct</div>
-      </div>
+      <button type="button" class="auj" id="aujourdhui">Aujourd'hui</button>
+      <button type="button" class="fleche" id="precedent" aria-label="Mois précédent">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M15 5 L8 12 L15 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" class="fleche" id="suivant" aria-label="Mois suivant">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 5 L16 12 L9 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
     </div>
-    <div class="legende">
-      <span><i style="background:var(--libre)"></i>Libre</span>
-      <span><i style="background:var(--presque)"></i>Presque plein</span>
-      <span><i style="background:var(--complet)"></i>Complet</span>
-    </div>
-    <div class="grille">
-      <table id="calendrier"><tr><td class="jour" style="color:var(--doux)">Chargement du planning…</td></tr></table>
-    </div>
-    <div class="info-planning">Places libres par jour · les cases changent quand l'assistant réserve</div>
+    <div class="semaine"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span class="sam">S</span><span class="dim">D</span></div>
+    <div class="mois" id="mois"></div>
+    <div class="detail" id="detail"></div>
   </div>
 
 </div>
@@ -382,14 +437,14 @@ async function envoyer(texte) {
     const r = await fetch(API, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: historique.slice(-10) })
+      body: JSON.stringify({ messages: historique.slice(-10), reservations: charge ? reservations : undefined })
     });
     const data = await r.json();
     attente.remove();
     const reponse = data.reponse || "Désolé, je n'arrive pas à répondre pour le moment. Vous pouvez appeler la réception, ouverte 24h/24.";
     ajouter(reponse, "bot");
     if (data.reponse) historique.push({ role: "assistant", content: reponse });
-    if (data.calendrier) afficherCalendrier(data.calendrier);
+    recevoir(data, true);
   } catch (e) {
     attente.remove();
     ajouter("Oups, la connexion a échoué. Réessayez dans un instant.", "bot");
@@ -403,51 +458,214 @@ document.querySelectorAll(".rapides button").forEach((b) => b.addEventListener("
 
 setTimeout(() => ajouter("Bonjour et bienvenue à l'Hôtel Le Mont-Fort ! ✨\nJe réponds à vos questions et je peux réserver une chambre, un soin au spa ou un cours de ski, dans la langue de votre choix.", "bot"), 700);
 
-/* ---------- Planning en direct ---------- */
-const COLONNES = [
-  { cle: "standard", nom: "Standard" },
-  { cle: "suite", nom: "Suite" },
-  { cle: "spa", nom: "Spa" },
-  { cle: "cours de ski", nom: "Ski" }
-];
-const JOURS = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
-let ancien = null;
+/* ---------- Planning : calendrier par mois ---------- */
+const PALETTE = ["#d4af37", "#b79cff", "#4fd1c5", "#6aa8ff", "#f08fb0", "#9ad27a"];
+const grille = document.getElementById("mois");
+const detail = document.getElementById("detail");
 
+let reservations = { chambres: [], activites: [] };
+let config = { chambres: {}, activites: {} };
+let categories = [];
+let charge = false;
+let messagePlanning = "Chargement du planning…";
+let nouveaux = new Set();     // réservations que l'assistant vient de faire
+let joursFlash = new Set();   // jours à faire briller une fois
+
+// Petits outils pour les dates (format AAAA-MM-JJ)
+const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const versDate = (jour) => { const [a, m, j] = jour.split("-").map(Number); return new Date(a, m - 1, j); };
+const decaler = (jour, n) => { const d = versDate(jour); d.setDate(d.getDate() + n); return iso(d); };
+const court = (jour) => { const [, m, j] = jour.split("-").map(Number); return `${j}.${m}`; };
+const jourLong = (d) => d.toLocaleDateString("fr-CH", { weekday: "long", day: "numeric", month: "long" });
+const echap = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const majuscule = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+let choisi = iso(new Date());
+let vue = { annee: new Date().getFullYear(), mois: new Date().getMonth() };
+
+// Une couleur par type de chambre et par activité
+function preparerCategories() {
+  categories = [
+    ...Object.entries(config.chambres).map(([cle, c]) => ({ cle, chambre: true, total: c.nombre })),
+    ...Object.entries(config.activites).map(([cle, a]) => ({ cle, chambre: false, total: a.heures.length }))
+  ].map((c, i) => ({ ...c, nom: majuscule(c.cle), couleur: PALETTE[i % PALETTE.length] }));
+}
+
+const nuitsDe = (type, jour) => reservations.chambres.filter((r) => r.type === type && r.arrivee <= jour && jour < r.depart);
+const creneauxDe = (act, jour) => reservations.activites.filter((r) => r.activite === act && r.date === jour);
+
+function places(cat, jour) {
+  const pris = cat.chambre ? nuitsDe(cat.cle, jour).length : creneauxDe(cat.cle, jour).length;
+  return { libres: Math.max(0, cat.total - pris), total: cat.total };
+}
 function etat(c) {
   if (c.libres <= 0) return "complet";
   if (c.libres / c.total <= 0.34) return "presque";
   return "libre";
 }
 
-function afficherCalendrier(jours) {
-  let html = "<tr><th>Jour</th>" + COLONNES.map(c => `<th>${c.nom}</th>`).join("") + "</tr>";
-  jours.forEach((j, i) => {
-    const d = new Date(j.date + "T12:00:00");
-    html += `<tr><td class="jour">${JOURS[d.getDay()]} <b>${d.getDate()}.${d.getMonth() + 1}</b></td>`;
-    for (const col of COLONNES) {
-      const c = j[col.cle] || { libres: 0, total: 0 };
-      const avant = ancien?.[i]?.[col.cle];
-      const flash = avant && avant.libres !== c.libres ? " flash" : "";
-      html += `<td class="case"><span class="pastille ${etat(c)}${flash}" title="${c.libres} libre(s) sur ${c.total}">${c.libres > 0 ? c.libres : "✕"}</span></td>`;
+// Les barres de couleur d'un jour : une ligne par catégorie
+function bandes(jour) {
+  return categories.map((cat) => {
+    if (cat.chambre) {
+      if (!nuitsDe(cat.cle, jour).length) return '<i class="bande"></i>';
+      const debut = nuitsDe(cat.cle, decaler(jour, -1)).length ? "" : " debut";
+      const fin = nuitsDe(cat.cle, decaler(jour, 1)).length ? "" : " fin";
+      return `<i class="bande nuit${debut}${fin}" style="background:${cat.couleur}"></i>`;
     }
-    html += "</tr>";
-  });
-  document.getElementById("calendrier").innerHTML = html;
-  ancien = jours;
+    return creneauxDe(cat.cle, jour).length
+      ? `<i class="bande point" style="background:${cat.couleur}"></i>`
+      : '<i class="bande"></i>';
+  }).join("");
 }
 
-async function chargerCalendrier() {
+function dessinerMois(sens) {
+  const aujourdhui = iso(new Date());
+  const premier = new Date(vue.annee, vue.mois, 1);
+  const decalage = (premier.getDay() + 6) % 7;                       // la semaine commence le lundi
+  const nbJours = new Date(vue.annee, vue.mois + 1, 0).getDate();
+  const cases = Math.ceil((decalage + nbJours) / 7) * 7;
+
+  document.getElementById("moisNom").textContent = premier.toLocaleDateString("fr-CH", { month: "long" });
+  document.getElementById("moisAnnee").textContent = vue.annee;
+
+  let html = "";
+  for (let i = 0; i < cases; i++) {
+    const d = new Date(vue.annee, vue.mois, 1 - decalage + i);
+    const jour = iso(d);
+    const classes = ["jour"];
+    if (d.getMonth() !== vue.mois) classes.push("hors");
+    if (d.getDay() === 6) classes.push("sam");
+    if (d.getDay() === 0) classes.push("dim");
+    if (jour === aujourdhui) classes.push("auj");
+    if (jour === choisi) classes.push("choisi");
+    if (joursFlash.has(jour)) classes.push("flash");
+    html += `<button type="button" class="${classes.join(" ")}" data-jour="${jour}" aria-label="${jourLong(d)}">` +
+            `<span class="num">${d.getDate()}</span><span class="bandes">${bandes(jour)}</span></button>`;
+  }
+  grille.innerHTML = html;
+  joursFlash.clear();
+
+  grille.classList.remove("vers-suivant", "vers-precedent");
+  if (sens) {
+    void grille.offsetWidth;                                           // relance l'animation
+    grille.classList.add(sens > 0 ? "vers-suivant" : "vers-precedent");
+  }
+  dessinerDetail();
+}
+
+function ligneEvenement(cat, r, infos) {
+  const badge = nouveaux.has(r) ? '<span class="badge">Nouveau</span>' : "";
+  return `<div class="evenement"><i class="trait" style="background:${cat.couleur}"></i><div>` +
+         `<div class="quoi">${echap(cat.nom)} · ${echap(r.nom)}${badge}</div>` +
+         `<div class="infos">${echap(infos)}</div></div></div>`;
+}
+
+function dessinerDetail() {
+  let html = `<h3>${jourLong(versDate(choisi))}</h3>`;
+  if (!charge) {
+    detail.innerHTML = html + `<p class="rien" style="margin-top:10px">${messagePlanning}</p>`;
+    return;
+  }
+
+  html += '<div class="petit">Places libres</div><div class="dispos">' + categories.map((cat) => {
+    const c = places(cat, choisi);
+    return `<span class="pastille ${etat(c)}"><i class="puce" style="background:${cat.couleur}"></i>` +
+           `${echap(cat.nom)} ${c.libres > 0 ? c.libres + "/" + c.total : "complet"}</span>`;
+  }).join("") + "</div>";
+
+  const lignes = [];
+  for (const cat of categories) {
+    if (cat.chambre) {
+      for (const r of nuitsDe(cat.cle, choisi)) {
+        const nuits = Math.round((versDate(r.depart) - versDate(r.arrivee)) / 86400000);
+        lignes.push(ligneEvenement(cat, r, `du ${court(r.arrivee)} au ${court(r.depart)} · ${nuits} nuit${nuits > 1 ? "s" : ""}`));
+      }
+    } else {
+      for (const r of creneauxDe(cat.cle, choisi).sort((a, b) => a.heure.localeCompare(b.heure))) {
+        lignes.push(ligneEvenement(cat, r, r.heure));
+      }
+    }
+  }
+  html += '<div class="petit">Réservations</div>' +
+          (lignes.length ? lignes.join("") : '<p class="rien">Aucune réservation ce jour-là.</p>');
+  detail.innerHTML = html;
+}
+
+// Va sur un jour précis (et sur son mois). Renvoie le sens du déplacement.
+function allerA(jour) {
+  const d = versDate(jour);
+  const ecart = (d.getFullYear() - vue.annee) * 12 + d.getMonth() - vue.mois;
+  choisi = jour;
+  vue = { annee: d.getFullYear(), mois: d.getMonth() };
+  return Math.sign(ecart);
+}
+
+function changerMois(n) {
+  const d = new Date(vue.annee, vue.mois + n, 1);
+  vue = { annee: d.getFullYear(), mois: d.getMonth() };
+  dessinerMois(n);
+}
+
+// Reçoit le planning du serveur. Si l'assistant vient de réserver, on saute sur le bon jour.
+function recevoir(data, signaler) {
+  if (!data || !data.reservations || !data.config) return;
+  const avant = reservations;
+  const dejaCharge = charge;
+  reservations = data.reservations;
+  config = data.config;
+  charge = true;
+  preparerCategories();
+  nouveaux = new Set();
+  joursFlash = new Set();
+
+  let sens = 0;
+  if (signaler && dejaCharge) {
+    const chambres = reservations.chambres.slice(avant.chambres.length);
+    const activites = reservations.activites.slice(avant.activites.length);
+    for (const r of chambres) {
+      nouveaux.add(r);
+      for (let j = r.arrivee, n = 0; j < r.depart && n < 60; j = decaler(j, 1), n++) joursFlash.add(j);
+    }
+    for (const r of activites) { nouveaux.add(r); joursFlash.add(r.date); }
+    const cible = chambres[0]?.arrivee || activites[0]?.date;
+    if (cible) sens = allerA(cible);
+  }
+  dessinerMois(sens);
+}
+
+async function chargerPlanning() {
   try {
     const r = await fetch(API);
-    const data = await r.json();
-    if (data.calendrier) afficherCalendrier(data.calendrier);
+    recevoir(await r.json(), false);
+    if (!charge) throw new Error("planning vide");
   } catch (e) {
-    document.getElementById("calendrier").innerHTML =
-      '<tr><td class="jour" style="color:var(--doux)">Planning indisponible pour le moment.</td></tr>';
+    messagePlanning = "Planning indisponible pour le moment.";
+    dessinerMois();
   }
 }
-chargerCalendrier();
-setInterval(chargerCalendrier, 30000);
+
+// Clics : un jour, les flèches, le bouton Aujourd'hui
+grille.addEventListener("click", (e) => {
+  const b = e.target.closest(".jour");
+  if (b) dessinerMois(allerA(b.dataset.jour));
+});
+document.getElementById("precedent").addEventListener("click", () => changerMois(-1));
+document.getElementById("suivant").addEventListener("click", () => changerMois(1));
+document.getElementById("aujourdhui").addEventListener("click", () => dessinerMois(allerA(iso(new Date()))));
+
+// Sur téléphone : glisser le doigt à gauche ou à droite pour changer de mois
+let departX = null;
+grille.addEventListener("touchstart", (e) => { departX = e.touches[0].clientX; }, { passive: true });
+grille.addEventListener("touchend", (e) => {
+  if (departX === null) return;
+  const dx = e.changedTouches[0].clientX - departX;
+  departX = null;
+  if (Math.abs(dx) > 50) changerMois(dx < 0 ? 1 : -1);
+});
+
+dessinerMois();
+chargerPlanning();
 </script>
 </body>
 </html>
