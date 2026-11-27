@@ -5,397 +5,552 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hôtel Le Mont-Fort · Assistant</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
   :root {
-    --or: #d4af37;
-    --or-clair: #f3d77a;
-    --nuit: #05070d;
-    --verre: rgba(18, 20, 28, 0.55);
-    --bord: rgba(212, 175, 55, 0.35);
-    --texte: #f4f1e8;
-    --doux: #a9a49a;
-    --libre: #4ade80;
-    --presque: #f3b54a;
-    --complet: #ef5b5b;
+    --encre: #070a12;            /* nuit d'encre */
+    --champagne: #d9bd7a;        /* or champagne */
+    --champagne-clair: #f0deae;
+    --or-profond: #a8843a;
+    --ivoire: #f3ede0;
+    --brume: #9d998e;
+    --filet: rgba(217, 189, 122, 0.30);
+    --filet-doux: rgba(217, 189, 122, 0.13);
+    --libre: #8fd3a6;
+    --presque: #e9b96a;
+    --complet: #ec9090;
+    --doux: cubic-bezier(.22, 1, .36, 1);      /* le mouvement "fluide" de toute la page */
+    --serif: "Cormorant Garamond", "Times New Roman", serif;
+    --sans: "Jost", system-ui, -apple-system, "Segoe UI", sans-serif;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
   body {
-    font-family: "Inter", system-ui, sans-serif;
-    color: var(--texte);
-    background: radial-gradient(ellipse at top, #141a2e 0%, var(--nuit) 65%);
+    font-family: var(--sans); font-size: 16px; font-weight: 400;
+    color: var(--ivoire);
+    background: radial-gradient(120% 85% at 50% 0%, #18213c 0%, #0c1122 46%, var(--encre) 100%);
     overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    perspective: 1200px;
+    display: flex; align-items: center; justify-content: center;
+    perspective: 1400px;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--champagne); outline-offset: 3px; }
+
+  /* ================= DÉCOR : lueur, montagnes, ciel ================= */
+  .lueur {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(46% 38% at 76% 68%, rgba(217,189,122,0.14), transparent 70%),
+      radial-gradient(40% 30% at 16% 74%, rgba(120,150,220,0.10), transparent 70%);
+  }
+  .massif {
+    position: fixed; left: 0; right: 0; bottom: 0; height: 40%; z-index: 1; pointer-events: none;
+    animation: massif 1.8s var(--doux) 1.4s both;
+  }
+  @keyframes massif { from { opacity: 0; transform: translateY(46px); } }
+  .massif svg { position: absolute; left: -3%; bottom: -2px; width: 106%; height: 100%; will-change: transform; }
+  .lumiere { fill: #ffdc97; animation: scintille 5s ease-in-out infinite; }
+  .lumiere:nth-of-type(2n) { animation-delay: -1.7s; }
+  .lumiere:nth-of-type(3n) { animation-delay: -3.1s; }
+  @keyframes scintille { 0%, 100% { opacity: 0.9; } 50% { opacity: 0.35; } }
+  #ciel { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+
+  /* ================= OUVERTURE : le blason se dessine ================= */
+  .ouverture {
+    position: fixed; inset: 0; z-index: 10; pointer-events: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    background: radial-gradient(90% 70% at 50% 40%, #131a30 0%, var(--encre) 75%);
+    animation: ouverture-fin 1s var(--doux) 1.9s forwards;
+  }
+  @keyframes ouverture-fin { to { opacity: 0; visibility: hidden; transform: scale(1.04); } }
+  .ouverture .blason { width: 104px; height: 104px; margin-bottom: 6px; }
+  .blason { fill: none; stroke: var(--champagne); stroke-linecap: round; stroke-linejoin: round; }
+  .blason .etoile { fill: var(--champagne-clair); stroke: none; }
+  .ouverture .trace { stroke-dasharray: 1; stroke-dashoffset: 1; animation: trace-ligne 1.2s var(--doux) forwards; }
+  .ouverture .trace.t2 { animation-delay: 0.2s; }
+  .ouverture .trace.t3 { animation-delay: 0.35s; }
+  @keyframes trace-ligne { to { stroke-dashoffset: 0; } }
+  .ouverture .etoile { opacity: 0; transform-origin: 60px 27px; animation: etoile 0.8s var(--doux) 0.95s forwards; }
+  @keyframes etoile { from { opacity: 0; transform: scale(0.2) rotate(-40deg); } to { opacity: 1; transform: none; } }
+  .ouverture-nom {
+    font-family: var(--serif); font-weight: 500; font-size: clamp(2rem, 5vw, 3.1rem); color: var(--champagne-clair);
+    opacity: 0; animation: leve 0.9s var(--doux) 0.7s forwards;
+  }
+  .ouverture-trait {
+    width: 130px; height: 1px; background: linear-gradient(90deg, transparent, var(--champagne), transparent);
+    transform: scaleX(0); animation: etire 0.9s var(--doux) 1s forwards;
+  }
+  @keyframes etire { to { transform: scaleX(1); } }
+  .ouverture-lieu {
+    font-family: var(--serif); font-style: italic; font-size: 1.2rem; color: var(--brume);
+    opacity: 0; animation: leve 0.8s var(--doux) 1.15s forwards;
+  }
+  @keyframes leve {
+    from { opacity: 0; transform: translateY(12px); filter: blur(6px); }
+    to   { opacity: 1; transform: none; filter: none; }
   }
 
-  /* ---------- Ciel étoilé ---------- */
-  #etoiles { position: fixed; inset: 0; z-index: 0; }
-
-  /* ---------- Halo doré qui flotte ---------- */
-  .halo {
-    position: fixed; width: 520px; height: 520px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(212,175,55,0.22), transparent 70%);
-    filter: blur(30px); z-index: 1; pointer-events: none;
-    animation: flotte 14s ease-in-out infinite alternate;
-  }
-  @keyframes flotte {
-    from { transform: translate(-30vw, -20vh); }
-    to   { transform: translate(25vw, 15vh); }
-  }
-
-  /* ---------- Montagnes ---------- */
-  .montagnes { position: fixed; bottom: 0; left: 0; width: 100%; z-index: 1; pointer-events: none; }
-
-  /* ---------- Disposition : chat + planning côte à côte ---------- */
+  /* ================= DISPOSITION ================= */
   .conteneur {
-    position: relative; z-index: 2;
-    display: flex; gap: 24px; align-items: stretch;
+    position: relative; z-index: 3;
+    display: flex; gap: 26px; align-items: stretch;
     height: min(680px, calc(100vh - 40px));
+    will-change: transform;
   }
-
-  /* ---------- Carte de chat en verre 3D ---------- */
-  .scene { position: relative; width: min(440px, calc(100vw - 32px)); height: 100%; }
-  .carte, .planning {
-    background: var(--verre);
-    backdrop-filter: blur(22px) saturate(140%);
-    -webkit-backdrop-filter: blur(22px) saturate(140%);
-    border: 1px solid var(--bord);
-    border-radius: 26px;
-    box-shadow: 0 30px 80px rgba(0,0,0,0.65), 0 0 0 1px rgba(255,255,255,0.04) inset, 0 0 40px rgba(212,175,55,0.08);
-  }
-  .carte {
-    width: 100%; height: 100%;
+  .panneau {
+    position: relative; overflow: hidden;
     display: flex; flex-direction: column;
-    transform-style: preserve-3d;
-    transition: transform 0.15s ease-out;
-    animation: arrivee 1s cubic-bezier(.2,.9,.3,1.2) both;
-    overflow: hidden;
+    background: linear-gradient(180deg, rgba(22,26,42,0.62), rgba(9,11,18,0.66));
+    backdrop-filter: blur(20px) saturate(130%);
+    -webkit-backdrop-filter: blur(20px) saturate(130%);
+    border: 1px solid var(--filet);
+    border-radius: 20px;
+    box-shadow: 0 44px 90px -24px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255,255,255,0.05);
+    animation: arrive 1.2s var(--doux) 2s both;
   }
-  @keyframes arrivee {
-    from { opacity: 0; transform: rotateX(25deg) translateY(60px) scale(0.92); }
-    to   { opacity: 1; transform: none; }
+  /* second filet doré, comme sur une carte de palace */
+  .panneau::before {
+    content: ""; position: absolute; inset: 7px; z-index: 1; pointer-events: none;
+    border: 1px solid var(--filet-doux); border-radius: 14px;
   }
+  .planning { animation-delay: 2.14s; }
+  @keyframes arrive { from { opacity: 0; transform: translateY(36px) scale(0.985); } }
+  .carte { width: min(440px, calc(100vw - 32px)); }
+  .planning { width: 400px; }
 
-  /* En-tête */
-  .entete {
-    padding: 22px 22px 16px;
-    border-bottom: 1px solid rgba(212,175,55,0.18);
-    display: flex; align-items: center; gap: 14px;
-    transform: translateZ(30px);
-  }
-  .logo {
-    width: 46px; height: 46px; border-radius: 14px; flex-shrink: 0;
-    display: grid; place-items: center;
-    background: linear-gradient(145deg, #2a2412, #0d0b05);
-    border: 1px solid var(--bord);
-    box-shadow: 0 6px 18px rgba(212,175,55,0.25);
+  .filet {
+    height: 1px; margin: 0 24px; flex-shrink: 0;
+    background: linear-gradient(90deg, transparent, var(--filet) 20%, var(--filet) 80%, transparent);
   }
   .titre {
-    font-family: "Cormorant Garamond", serif; font-weight: 700; font-size: 1.45rem; letter-spacing: 0.5px;
-    background: linear-gradient(90deg, var(--or) 0%, var(--or-clair) 40%, var(--or) 60%, #a8841f 100%);
-    background-size: 200% auto;
+    font-family: var(--serif); font-weight: 600; font-size: 1.62rem; line-height: 1.15;
+    background: linear-gradient(100deg, var(--champagne) 0%, var(--champagne-clair) 38%, var(--champagne) 58%, var(--or-profond) 100%);
+    background-size: 220% auto;
     -webkit-background-clip: text; background-clip: text; color: transparent;
-    animation: brille 5s linear infinite;
+    animation: brille 9s linear infinite;
   }
-  @keyframes brille { to { background-position: 200% center; } }
-  .statut { font-size: 0.78rem; color: var(--doux); display: flex; align-items: center; gap: 6px; margin-top: 2px; }
-  .point-vert { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 8px #4ade80; }
+  @keyframes brille { to { background-position: 220% center; } }
+  .statut { font-size: 0.84rem; font-weight: 300; color: var(--brume); display: flex; align-items: center; gap: 8px; margin-top: 3px; }
+  .point-vert { width: 6px; height: 6px; border-radius: 50%; background: #7fdca0; box-shadow: 0 0 0 0 rgba(127,220,160,0.6); animation: pouls 2.8s ease-out infinite; }
+  @keyframes pouls { 70%, 100% { box-shadow: 0 0 0 7px rgba(127,220,160,0); } }
 
-  /* Messages */
+  /* ================= CHAT ================= */
+  .entete { display: flex; align-items: center; gap: 16px; padding: 24px 26px 18px; }
+  .entete .blason { width: 46px; height: 46px; flex-shrink: 0; }
+
   .messages {
-    flex: 1; overflow-y: auto; padding: 18px;
+    flex: 1; overflow-y: auto; margin: 0 10px; padding: 18px 14px;
     display: flex; flex-direction: column; gap: 12px;
-    scrollbar-width: thin; scrollbar-color: rgba(212,175,55,0.3) transparent;
+    scrollbar-width: thin; scrollbar-color: rgba(217,189,122,0.3) transparent;
   }
   .msg {
-    max-width: 82%; padding: 11px 15px; border-radius: 18px;
-    font-size: 0.93rem; line-height: 1.45; white-space: pre-wrap; word-wrap: break-word;
-    animation: pop 0.35s cubic-bezier(.2,.9,.3,1.4) both;
+    max-width: 84%; padding: 11px 16px;
+    font-size: 0.97rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere;
+    animation: message 0.75s var(--doux) both;
   }
-  @keyframes pop {
-    from { opacity: 0; transform: translateY(10px) scale(0.9); }
-    to   { opacity: 1; transform: none; }
-  }
+  @keyframes message { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } }
   .bot {
     align-self: flex-start;
-    background: rgba(255,255,255,0.06);
-    border: 1px solid rgba(255,255,255,0.08);
-    border-bottom-left-radius: 6px;
+    background: rgba(243,237,224,0.055);
+    border: 1px solid rgba(243,237,224,0.09);
+    border-radius: 4px 17px 17px 17px;
   }
   .moi {
     align-self: flex-end;
-    background: linear-gradient(135deg, var(--or), #b8922a);
-    color: #14110a; font-weight: 500;
-    border-bottom-right-radius: 6px;
-    box-shadow: 0 6px 18px rgba(212,175,55,0.3);
+    background: linear-gradient(135deg, var(--champagne-clair), var(--champagne) 46%, var(--or-profond));
+    color: #1b150a;
+    border-radius: 17px 17px 4px 17px;
+    box-shadow: 0 12px 26px -12px rgba(217,189,122,0.6);
   }
+  /* la réponse apparaît mot après mot */
+  .mot { display: inline-block; max-width: 100%; opacity: 0; animation: mot 0.55s var(--doux) forwards; }
+  @keyframes mot { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 
-  /* Petits points "en train d'écrire" */
-  .ecrit { display: flex; gap: 5px; padding: 14px 16px; }
-  .ecrit span {
-    width: 7px; height: 7px; border-radius: 50%; background: var(--or);
-    animation: saute 1.2s infinite ease-in-out;
+  .ecrit { display: flex; gap: 6px; padding: 15px 17px; }
+  .ecrit span { width: 6px; height: 6px; border-radius: 50%; background: var(--champagne); animation: vague 1.4s ease-in-out infinite; }
+  .ecrit span:nth-child(2) { animation-delay: 0.16s; }
+  .ecrit span:nth-child(3) { animation-delay: 0.32s; }
+  @keyframes vague { 0%, 60%, 100% { transform: translateY(0); opacity: 0.35; } 30% { transform: translateY(-5px); opacity: 1; } }
+
+  .rapides {
+    display: flex; gap: 8px; flex-wrap: wrap; padding: 0 24px 14px;
+    max-height: 140px; overflow: hidden;
+    transition: max-height 0.6s var(--doux), opacity 0.4s, padding 0.6s var(--doux);
   }
-  .ecrit span:nth-child(2) { animation-delay: 0.15s; }
-  .ecrit span:nth-child(3) { animation-delay: 0.3s; }
-  @keyframes saute { 0%, 60%, 100% { transform: translateY(0); opacity: 0.4; } 30% { transform: translateY(-6px); opacity: 1; } }
-
-  /* Questions rapides */
-  .rapides { display: flex; gap: 8px; padding: 0 18px 10px; flex-wrap: wrap; }
+  .rapides.cache { max-height: 0; opacity: 0; padding-bottom: 0; }
   .rapides button {
-    font: inherit; font-size: 0.78rem; color: var(--or-clair);
-    background: rgba(212,175,55,0.08); border: 1px solid var(--bord);
-    padding: 7px 12px; border-radius: 999px; cursor: pointer;
-    transition: all 0.2s;
+    font-size: 0.84rem; color: var(--champagne-clair); cursor: pointer;
+    background: rgba(217,189,122,0.06); border: 1px solid var(--filet);
+    padding: 7px 14px; border-radius: 999px;
+    transition: background 0.45s var(--doux), border-color 0.45s, transform 0.45s var(--doux);
   }
-  .rapides button:hover { background: rgba(212,175,55,0.2); transform: translateY(-2px); }
+  .rapides button:hover { background: rgba(217,189,122,0.18); border-color: var(--champagne); transform: translateY(-2px); }
+  .rapides button:active { transform: scale(0.97); }
 
-  /* Zone de saisie */
-  .saisie {
-    display: flex; gap: 10px; padding: 14px 16px 16px;
-    border-top: 1px solid rgba(212,175,55,0.18);
-    transform: translateZ(20px);
+  .saisie { display: flex; align-items: center; gap: 14px; padding: 14px 24px 12px 26px; }
+  .champ-zone { flex: 1; position: relative; }
+  .champ-zone input {
+    width: 100%; background: transparent; border: none; outline: none;
+    border-bottom: 1px solid rgba(243,237,224,0.2);
+    padding: 10px 2px; font-size: 0.97rem; color: var(--ivoire);
   }
-  .saisie input {
-    flex: 1; font: inherit; font-size: 0.93rem; color: var(--texte);
-    background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 14px; padding: 12px 15px; outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
+  .champ-zone input::placeholder { color: #77736a; }
+  .champ-zone::after {                      /* le trait doré qui se dessine quand on écrit */
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+    background: linear-gradient(90deg, var(--champagne-clair), var(--champagne));
+    transform: scaleX(0); transform-origin: left; transition: transform 0.7s var(--doux);
   }
-  .saisie input::placeholder { color: #6f6b63; }
-  .saisie input:focus { border-color: var(--or); box-shadow: 0 0 0 3px rgba(212,175,55,0.15); }
-  .saisie button {
-    width: 48px; border: none; border-radius: 14px; cursor: pointer;
-    background: linear-gradient(135deg, var(--or), #a8841f);
+  .champ-zone:focus-within::after { transform: scaleX(1); }
+  #envoyer {
+    width: 44px; height: 44px; flex-shrink: 0; border: none; border-radius: 50%; cursor: pointer;
+    background: linear-gradient(135deg, var(--champagne-clair), var(--champagne) 46%, var(--or-profond));
     display: grid; place-items: center;
-    box-shadow: 0 6px 18px rgba(212,175,55,0.35);
-    transition: transform 0.15s;
+    box-shadow: 0 10px 24px -10px rgba(217,189,122,0.75);
+    transition: transform 0.45s var(--doux), box-shadow 0.45s, opacity 0.3s;
   }
-  .saisie button:hover { transform: scale(1.06); }
-  .saisie button:disabled { opacity: 0.5; cursor: default; transform: none; }
+  #envoyer svg { transition: transform 0.45s var(--doux); }
+  #envoyer:hover { transform: translateY(-2px); box-shadow: 0 16px 30px -10px rgba(217,189,122,0.9); }
+  #envoyer:hover svg { transform: translate(2px, -2px); }
+  #envoyer:active { transform: scale(0.93); }
+  #envoyer:disabled { opacity: 0.45; cursor: default; transform: none; }
 
-  .signature { text-align: center; font-size: 0.7rem; color: #6f6b63; padding-bottom: 10px; letter-spacing: 0.5px; }
-  .signature b { color: var(--or); font-weight: 600; }
+  .signature { text-align: center; font-size: 0.74rem; font-weight: 300; color: #77736a; padding: 0 0 16px; }
+  .signature b { color: var(--champagne); font-weight: 500; }
 
-  /* ---------- Planning : calendrier par mois ---------- */
-  .planning {
-    width: 400px; height: 100%;
-    display: flex; flex-direction: column; overflow: hidden;
-    animation: arrivee 1s 0.2s cubic-bezier(.2,.9,.3,1.2) both;
+  /* ================= PLANNING : calendrier par mois ================= */
+  .entete-cal { padding: 22px 24px 8px 28px; }
+  .rang { display: flex; align-items: center; gap: 8px; }
+  .rang + .rang { margin-top: 2px; }
+  .mois-ligne { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 10px; white-space: nowrap; }
+  .mois-ligne .titre { font-size: 2.05rem; text-transform: capitalize; }
+  .annee { font-family: var(--serif); font-weight: 500; font-size: 1.3rem; color: var(--brume); }
+  .mois-ligne.titre-monte   { animation: titre-monte 0.6s var(--doux); }
+  .mois-ligne.titre-descend { animation: titre-descend 0.6s var(--doux); }
+  @keyframes titre-monte   { from { opacity: 0; transform: translateY(12px);  filter: blur(5px); } }
+  @keyframes titre-descend { from { opacity: 0; transform: translateY(-12px); filter: blur(5px); } }
+
+  .fleche {
+    width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; cursor: pointer;
+    display: grid; place-items: center;
+    background: transparent; border: 1px solid var(--filet); color: var(--champagne-clair);
+    transition: background 0.45s var(--doux), border-color 0.45s, transform 0.45s var(--doux);
   }
-  .entete-cal { display: flex; align-items: center; gap: 8px; padding: 20px 16px 12px 22px; }
-  .mois-titre { flex: 1; min-width: 0; }
-  .mois-titre .titre { font-size: 1.7rem; line-height: 1.15; text-transform: capitalize; }
-  .mois-titre .statut { white-space: nowrap; }
-  .fleche, .auj {
-    font: inherit; color: var(--or-clair); cursor: pointer;
-    background: rgba(212,175,55,0.08); border: 1px solid var(--bord);
-    transition: all 0.2s;
+  .fleche svg { transition: transform 0.45s var(--doux); }
+  .fleche:hover { background: rgba(217,189,122,0.14); border-color: var(--champagne); }
+  .fleche:active { transform: scale(0.92); }
+  #precedent:hover svg { transform: translateX(-2px); }
+  #suivant:hover svg { transform: translateX(2px); }
+  .entete-cal .statut { flex: 1; margin-top: 0; }
+  .retour {
+    position: relative; background: none; border: none; cursor: pointer;
+    font-size: 0.86rem; color: var(--champagne-clair); padding: 4px 2px;
   }
-  .fleche { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; }
-  .auj { font-size: 0.72rem; padding: 8px 11px; border-radius: 999px; flex-shrink: 0; }
-  .fleche:hover, .auj:hover { background: rgba(212,175,55,0.2); transform: translateY(-2px); }
+  .retour::before, .retour::after { content: ""; position: absolute; left: 2px; right: 2px; bottom: 1px; height: 1px; background: currentColor; }
+  .retour::before { opacity: 0.3; }
+  .retour::after { transform: scaleX(0); transform-origin: left; transition: transform 0.5s var(--doux); }
+  .retour:hover::after { transform: scaleX(1); }
 
-  /* Jours de la semaine + grille du mois */
-  .semaine, .mois { display: grid; grid-template-columns: repeat(7, 1fr); padding: 0 12px; }
-  .semaine { font-size: 0.7rem; color: var(--doux); text-align: center; padding-bottom: 4px; }
-  .semaine .sam { color: #8ab4ff; }
-  .semaine .dim { color: #f08a8a; }
-  .mois { padding-bottom: 10px; touch-action: pan-y; }
-  .mois.vers-suivant   { animation: glisse-gauche 0.28s ease-out; }
-  .mois.vers-precedent { animation: glisse-droite 0.28s ease-out; }
-  @keyframes glisse-gauche { from { opacity: 0; transform: translateX(26px); } }
-  @keyframes glisse-droite { from { opacity: 0; transform: translateX(-26px); } }
+  .semaine, .mois { display: grid; grid-template-columns: repeat(7, 1fr); }
+  .semaine { margin: 0 16px; padding: 6px 0 4px; font-size: 0.76rem; font-weight: 300; color: var(--brume); text-align: center; }
+  .semaine .sam { color: #9db8ee; }
+  .semaine .dim { color: #eda3a3; }
+  .mois-zone { position: relative; margin: 0 16px 10px; touch-action: pan-y; }
+  .mois.vers-suivant   { animation: glisse-gauche 0.55s var(--doux); }
+  .mois.vers-precedent { animation: glisse-droite 0.55s var(--doux); }
+  @keyframes glisse-gauche { from { opacity: 0; transform: translateX(30px); } }
+  @keyframes glisse-droite { from { opacity: 0; transform: translateX(-30px); } }
+
+  /* le cadre doré qui glisse d'un jour à l'autre */
+  .curseur {
+    position: absolute; top: 0; left: 0; border-radius: 12px; pointer-events: none; opacity: 0;
+    background: rgba(217,189,122,0.10); box-shadow: inset 0 0 0 1px rgba(217,189,122,0.5);
+  }
+  .curseur.anime { transition: transform 0.6s var(--doux), width 0.6s var(--doux), height 0.6s var(--doux), opacity 0.4s; }
 
   .jour {
-    font: inherit; color: var(--texte); background: none; border: none; cursor: pointer;
+    position: relative; background: none; border: none; cursor: pointer; color: var(--ivoire);
     display: flex; flex-direction: column; align-items: center; gap: 3px;
-    padding: 4px 0 6px; border-radius: 12px;
-    transition: background 0.2s;
+    padding: 4px 0 7px; border-radius: 12px;
   }
-  .jour:hover { background: rgba(255,255,255,0.05); }
   .jour .num {
-    width: 27px; height: 27px; border-radius: 50%;
-    display: grid; place-items: center; font-size: 0.82rem;
+    position: relative; width: 27px; height: 27px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 0.88rem;
+    transition: background 0.4s var(--doux), color 0.4s;
   }
-  .jour.sam .num { color: #8ab4ff; }
-  .jour.dim .num { color: #f08a8a; }
-  .jour.hors .num { color: #55524b; }
-  .jour.hors .bandes { opacity: 0.35; }
+  .jour.sam .num { color: #9db8ee; }
+  .jour.dim .num { color: #eda3a3; }
+  .jour.hors .num { color: #57544b; }
+  .jour.hors .bandes { opacity: 0.3; }
+  .jour:hover .num { background: rgba(243,237,224,0.09); }
   .jour.auj .num {
-    background: linear-gradient(135deg, var(--or), #a8841f);
-    color: #14110a; font-weight: 700;
-    box-shadow: 0 4px 12px rgba(212,175,55,0.4);
+    background: linear-gradient(135deg, var(--champagne-clair), var(--champagne) 50%, var(--or-profond));
+    color: #1b150a; font-weight: 500;
+    box-shadow: 0 6px 16px -6px rgba(217,189,122,0.75);
   }
-  .jour.choisi { background: rgba(212,175,55,0.12); box-shadow: 0 0 0 1px var(--bord) inset; }
-  .jour.flash { animation: flash 1.6s ease-out; }
-  @keyframes flash {
-    0%   { box-shadow: 0 0 0 0 rgba(212,175,55,0.9) inset; background: rgba(212,175,55,0.5); }
-    100% { box-shadow: 0 0 0 1px rgba(212,175,55,0.35) inset; }
+  /* un jour que l'assistant vient de réserver */
+  .jour.flash { animation: eclat 2.4s var(--doux); }
+  @keyframes eclat { from { background: rgba(217,189,122,0.36); } to { background: rgba(217,189,122,0); } }
+  .jour.flash .num::after {
+    content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 1px solid var(--champagne);
+    animation: onde 1.5s var(--doux) 2 forwards;
   }
+  @keyframes onde { from { transform: scale(0.8); opacity: 1; } to { transform: scale(2.4); opacity: 0; } }
 
-  /* Petites barres de couleur sous chaque jour */
+  /* les barres de couleur se dessinent de gauche à droite */
   .bandes { width: 100%; display: flex; flex-direction: column; gap: 2px; }
-  .bande { display: block; height: 4px; }
-  .bande.nuit.debut { margin-left: 5px; border-radius: 3px 0 0 3px; }
-  .bande.nuit.fin { margin-right: 5px; border-radius: 0 3px 3px 0; }
-  .bande.nuit.debut.fin { border-radius: 3px; }
-  .bande.point { width: 12px; margin: 0 auto; border-radius: 3px; }
+  .bande { display: block; height: 3px; }
+  .bande.nuit, .bande.point {
+    transform-origin: left center;
+    animation: trace-barre 0.8s var(--doux) both;
+    animation-delay: calc(var(--i, 0) * 16ms + 140ms);
+  }
+  @keyframes trace-barre { from { transform: scaleX(0); opacity: 0; } }
+  .bande.nuit.debut { margin-left: 6px; border-radius: 2px 0 0 2px; }
+  .bande.nuit.fin { margin-right: 6px; border-radius: 0 2px 2px 0; }
+  .bande.nuit.debut.fin { border-radius: 2px; }
+  .bande.point { width: 10px; margin: 0 auto; border-radius: 2px; transform-origin: center; }
 
-  /* Détail du jour choisi */
+  /* détail du jour choisi */
   .detail {
-    flex: 1; overflow-y: auto; padding: 14px 18px 16px;
-    border-top: 1px solid rgba(212,175,55,0.18);
-    scrollbar-width: thin; scrollbar-color: rgba(212,175,55,0.3) transparent;
+    flex: 1; overflow-y: auto; margin: 0 12px 8px; padding: 14px 16px 12px;
+    scrollbar-width: thin; scrollbar-color: rgba(217,189,122,0.3) transparent;
   }
-  .detail h3 { font-family: "Cormorant Garamond", serif; font-weight: 700; font-size: 1.25rem; color: var(--or-clair); }
-  .detail h3::first-letter { text-transform: uppercase; }
-  .petit { font-size: 0.68rem; color: var(--doux); margin: 12px 0 7px; letter-spacing: 0.6px; text-transform: uppercase; }
-  .dispos { display: flex; flex-wrap: wrap; gap: 6px; }
+  .detail.entre > * { animation: leve-doux 0.65s var(--doux) both; }
+  .detail.entre > *:nth-child(2) { animation-delay: 0.05s; }
+  .detail.entre > *:nth-child(3) { animation-delay: 0.10s; }
+  .detail.entre > *:nth-child(4) { animation-delay: 0.15s; }
+  .detail.entre > *:nth-child(n+5) { animation-delay: 0.20s; }
+  @keyframes leve-doux { from { opacity: 0; transform: translateY(10px); } }
+  .detail h2 { font-family: var(--serif); font-weight: 600; font-size: 1.5rem; line-height: 1.2; color: var(--champagne-clair); }
+  .detail h2::first-letter { text-transform: uppercase; }
+  .etiquette { font-family: var(--serif); font-style: italic; font-size: 1.02rem; color: var(--brume); margin: 8px 0 6px; }
+  .dispos { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
   .pastille {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 5px 10px; border-radius: 999px;
-    font-size: 0.74rem; font-weight: 600; border: 1px solid;
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 3px 11px 4px; border-radius: 999px; font-size: 0.82rem; border: 1px solid;
   }
-  .pastille .puce { width: 7px; height: 7px; border-radius: 50%; }
-  .pastille.libre   { color: var(--libre);   border-color: rgba(74,222,128,0.35); background: rgba(74,222,128,0.08); }
-  .pastille.presque { color: var(--presque); border-color: rgba(243,181,74,0.4);  background: rgba(243,181,74,0.1); }
-  .pastille.complet { color: var(--complet); border-color: rgba(239,91,91,0.4);   background: rgba(239,91,91,0.1); }
-  .evenement {
-    display: flex; gap: 10px; padding: 9px 12px; margin-bottom: 6px;
-    border-radius: 14px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.07);
-  }
-  .evenement .trait { width: 4px; border-radius: 2px; flex-shrink: 0; }
-  .evenement .quoi { font-size: 0.86rem; font-weight: 500; }
-  .evenement .infos { font-size: 0.74rem; color: var(--doux); margin-top: 1px; }
-  .badge {
-    font-size: 0.62rem; font-weight: 700; color: #14110a; background: var(--or);
-    padding: 2px 7px; border-radius: 999px; margin-left: 8px; vertical-align: middle;
-  }
-  .rien { font-size: 0.82rem; color: var(--doux); }
+  .pastille .puce { width: 6px; height: 6px; border-radius: 50%; }
+  .pastille.libre   { color: var(--libre);   border-color: rgba(143,211,166,0.32); background: rgba(143,211,166,0.07); }
+  .pastille.presque { color: var(--presque); border-color: rgba(233,185,106,0.38); background: rgba(233,185,106,0.08); }
+  .pastille.complet { color: var(--complet); border-color: rgba(236,144,144,0.38); background: rgba(236,144,144,0.08); }
+  .evenement { display: flex; gap: 12px; padding: 9px 2px; border-top: 1px solid rgba(243,237,224,0.08); }
+  .evenement .trait { width: 3px; border-radius: 2px; flex-shrink: 0; }
+  .evenement .qui { font-size: 0.96rem; }
+  .evenement .infos { font-size: 0.82rem; font-weight: 300; color: var(--brume); }
+  .badge { font-family: var(--serif); font-style: italic; font-size: 0.95rem; color: var(--champagne); margin-left: 10px; }
+  .rien { font-size: 0.9rem; font-weight: 300; color: var(--brume); padding-top: 4px; }
 
-  /* ---------- Téléphone et petit écran ---------- */
+  /* ================= TÉLÉPHONE ET PETIT ÉCRAN ================= */
   @media (max-width: 900px) {
-    body { overflow-y: auto; align-items: flex-start; padding: 16px 0; perspective: none; }
-    .conteneur { flex-direction: column; height: auto; }
-    .scene { height: min(640px, calc(100vh - 32px)); }
-    .planning { width: min(440px, calc(100vw - 32px)); height: auto; min-height: 560px; }
+    body { overflow-y: auto; align-items: flex-start; padding: 16px 0 24px; perspective: none; }
+    .conteneur { flex-direction: column; height: auto; gap: 18px; }
+    .panneau { backdrop-filter: none; -webkit-backdrop-filter: none; background: linear-gradient(180deg, rgba(20,24,38,0.93), rgba(9,11,18,0.95)); }
+    .carte { height: min(640px, calc(100vh - 32px)); }
+    .planning { width: min(440px, calc(100vw - 32px)); min-height: 560px; }
     .detail { overflow: visible; }
   }
+
   @media (max-width: 500px) {
-    .halo { width: 320px; height: 320px; }
+    .mois-ligne .titre { font-size: 1.7rem; }
+    .annee { font-size: 1.1rem; }
+  }
+  /* écran d'ordinateur peu haut : on resserre le calendrier pour garder de la place au détail */
+  @media (min-width: 901px) and (max-height: 720px) {
+    .entete-cal { padding-top: 16px; }
+    .jour { padding: 2px 0 5px; gap: 2px; }
+    .jour .num { width: 25px; height: 25px; }
+  }
+
+  /* ================= MOUVEMENT RÉDUIT ================= */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
+    .ouverture { display: none; }
   }
 </style>
 </head>
 <body>
 
-<canvas id="etoiles"></canvas>
-<div class="halo"></div>
+<div class="lueur"></div>
 
-<svg class="montagnes" viewBox="0 0 1440 320" preserveAspectRatio="none" height="38%">
-  <defs>
-    <linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2135"/><stop offset="1" stop-color="#05070d"/></linearGradient>
-    <linearGradient id="m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#11162a"/><stop offset="1" stop-color="#05070d"/></linearGradient>
-  </defs>
-  <path fill="url(#m1)" d="M0,220 L140,120 L230,170 L380,40 L470,130 L560,90 L700,190 L820,70 L930,150 L1060,60 L1180,160 L1300,100 L1440,180 L1440,320 L0,320 Z"/>
-  <path fill="rgba(240,240,255,0.55)" d="M380,40 L345,72 L365,68 L380,80 L395,66 L412,70 Z M820,70 L790,98 L808,95 L822,104 L836,94 L850,97 Z M1060,60 L1030,88 L1048,85 L1062,95 L1076,84 L1090,87 Z"/>
-  <path fill="url(#m2)" d="M0,280 L180,200 L320,250 L460,170 L620,260 L760,190 L900,250 L1050,180 L1200,250 L1340,200 L1440,240 L1440,320 L0,320 Z"/>
-</svg>
-
-<div class="conteneur">
-
-  <!-- ===== CHAT ===== -->
-  <div class="scene">
-    <div class="carte" id="carte">
-      <div class="entete">
-        <div class="logo">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M2 20 L9 7 L13 13 L16 9 L22 20 Z" stroke="#d4af37" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 7 L7.5 10 L10.5 10 Z" fill="#f4f1e8"/></svg>
-        </div>
-        <div>
-          <div class="titre">Hôtel Le Mont-Fort</div>
-          <div class="statut"><span class="point-vert"></span>Assistant en ligne · Verbier</div>
-        </div>
-      </div>
-
-      <div class="messages" id="messages"></div>
-
-      <div class="rapides" id="rapides">
-        <button>Il reste une chambre ce week-end ?</button>
-        <button>Un créneau au spa demain ?</button>
-        <button>Do you have a ski lesson tomorrow?</button>
-      </div>
-
-      <form class="saisie" id="formulaire">
-        <input id="champ" type="text" placeholder="Posez votre question…" autocomplete="off" maxlength="500">
-        <button id="envoyer" type="submit" aria-label="Envoyer">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 12 L20 4 L14 20 L11 13 Z" fill="#14110a"/></svg>
-        </button>
-      </form>
-      <div class="signature">Démo réalisée par <b>Orbevia</b></div>
-    </div>
-  </div>
-
-  <!-- ===== PLANNING : CALENDRIER PAR MOIS ===== -->
-  <div class="planning">
-    <div class="entete-cal">
-      <div class="mois-titre">
-        <div class="titre" id="moisNom">&nbsp;</div>
-        <div class="statut"><span class="point-vert"></span><span id="moisAnnee"></span><span>· En direct</span></div>
-      </div>
-      <button type="button" class="auj" id="aujourdhui">Aujourd'hui</button>
-      <button type="button" class="fleche" id="precedent" aria-label="Mois précédent">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M15 5 L8 12 L15 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-      <button type="button" class="fleche" id="suivant" aria-label="Mois suivant">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 5 L16 12 L9 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-    </div>
-    <div class="semaine"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span class="sam">S</span><span class="dim">D</span></div>
-    <div class="mois" id="mois"></div>
-    <div class="detail" id="detail"></div>
-  </div>
-
+<div class="massif" aria-hidden="true">
+  <svg id="massifArriere" viewBox="0 0 1440 320" preserveAspectRatio="none">
+    <defs><linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2440"/><stop offset="1" stop-color="#070a12"/></linearGradient></defs>
+    <path fill="url(#m1)" d="M0,220 L140,120 L230,170 L380,40 L470,130 L560,90 L700,190 L820,70 L930,150 L1060,60 L1180,160 L1300,100 L1440,180 L1440,320 L0,320 Z"/>
+    <path fill="rgba(236,240,255,0.5)" d="M380,40 L345,72 L365,68 L380,80 L395,66 L412,70 Z M820,70 L790,98 L808,95 L822,104 L836,94 L850,97 Z M1060,60 L1030,88 L1048,85 L1062,95 L1076,84 L1090,87 Z"/>
+  </svg>
+  <svg id="massifAvant" viewBox="0 0 1440 320" preserveAspectRatio="none">
+    <defs><linearGradient id="m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121830"/><stop offset="1" stop-color="#05070d"/></linearGradient></defs>
+    <path fill="url(#m2)" d="M0,280 L180,200 L320,250 L460,170 L620,260 L760,190 L900,250 L1050,180 L1200,250 L1340,200 L1440,240 L1440,320 L0,320 Z"/>
+    <!-- les lumières du village -->
+    <circle class="lumiere" cx="58" cy="292" r="1.5"/><circle class="lumiere" cx="84" cy="286" r="1.3"/>
+    <circle class="lumiere" cx="96" cy="296" r="1.6"/><circle class="lumiere" cx="122" cy="281" r="1.3"/>
+    <circle class="lumiere" cx="140" cy="290" r="1.5"/><circle class="lumiere" cx="163" cy="276" r="1.2"/>
+    <circle class="lumiere" cx="176" cy="287" r="1.5"/><circle class="lumiere" cx="205" cy="282" r="1.3"/>
+    <circle class="lumiere" cx="1238" cy="289" r="1.5"/><circle class="lumiere" cx="1262" cy="281" r="1.3"/>
+    <circle class="lumiere" cx="1281" cy="292" r="1.6"/><circle class="lumiere" cx="1304" cy="272" r="1.2"/>
+    <circle class="lumiere" cx="1322" cy="284" r="1.5"/><circle class="lumiere" cx="1349" cy="277" r="1.3"/>
+    <circle class="lumiere" cx="1368" cy="290" r="1.5"/><circle class="lumiere" cx="1392" cy="282" r="1.3"/>
+  </svg>
 </div>
 
-<script>
-/* ---------- Étoiles animées ---------- */
-const ciel = document.getElementById("etoiles");
-const ctx = ciel.getContext("2d");
-let etoiles = [];
-function redimensionner() {
-  ciel.width = innerWidth; ciel.height = innerHeight;
-  etoiles = Array.from({ length: Math.floor(innerWidth * innerHeight / 5000) }, () => ({
-    x: Math.random() * ciel.width, y: Math.random() * ciel.height * 0.75,
-    r: Math.random() * 1.3 + 0.2, v: Math.random() * 0.02 + 0.005, p: Math.random() * Math.PI * 2
-  }));
-}
-function dessiner(t) {
-  ctx.clearRect(0, 0, ciel.width, ciel.height);
-  for (const e of etoiles) {
-    const a = 0.4 + 0.6 * Math.abs(Math.sin(e.p + t * e.v * 0.06));
-    ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(255,248,225,${a})`; ctx.fill();
-  }
-  requestAnimationFrame(dessiner);
-}
-addEventListener("resize", redimensionner);
-redimensionner(); requestAnimationFrame(dessiner);
+<canvas id="ciel" aria-hidden="true"></canvas>
 
-/* ---------- Inclinaison 3D avec la souris ---------- */
-const carte = document.getElementById("carte");
-setTimeout(() => { carte.style.animation = "none"; }, 1000);
-if (matchMedia("(hover: hover)").matches && innerWidth > 900) {
-  addEventListener("mousemove", (ev) => {
-    const x = (ev.clientX / innerWidth - 0.5) * 2;
-    const y = (ev.clientY / innerHeight - 0.5) * 2;
-    carte.style.transform = `rotateY(${x * 6}deg) rotateX(${-y * 6}deg)`;
-  });
-  document.addEventListener("mouseleave", () => { carte.style.transform = "none"; });
+<!-- Ouverture : le blason de l'hôtel se dessine, puis la page apparaît -->
+<div class="ouverture" aria-hidden="true">
+  <svg class="blason" viewBox="0 0 120 120">
+    <circle class="trace" pathLength="1" cx="60" cy="60" r="54" stroke-width="1.3"/>
+    <circle class="trace t2" pathLength="1" cx="60" cy="60" r="48.5" stroke-width="0.6" opacity="0.5"/>
+    <path class="trace t3" pathLength="1" stroke-width="1.7" d="M22 82 H98 M28 82 L49 48 L58 62 L71 42 L92 82 M71 42 L65 53 L71 50 L77 53"/>
+    <path class="etoile" d="M60 20 L61.7 25.3 L67 27 L61.7 28.7 L60 34 L58.3 28.7 L53 27 L58.3 25.3 Z"/>
+  </svg>
+  <div class="ouverture-nom">Hôtel Le Mont-Fort</div>
+  <div class="ouverture-trait"></div>
+  <div class="ouverture-lieu">Verbier, Valais</div>
+</div>
+
+<main class="conteneur" id="conteneur">
+
+  <!-- ===== CHAT ===== -->
+  <section class="panneau carte" aria-label="Assistant de l'hôtel">
+    <header class="entete">
+      <svg class="blason" viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="54" stroke-width="2.2"/>
+        <path stroke-width="3" d="M22 82 H98 M28 82 L49 48 L58 62 L71 42 L92 82 M71 42 L65 53 L71 50 L77 53"/>
+        <path class="etoile" d="M60 20 L61.7 25.3 L67 27 L61.7 28.7 L60 34 L58.3 28.7 L53 27 L58.3 25.3 Z"/>
+      </svg>
+      <div>
+        <h1 class="titre">Hôtel Le Mont-Fort</h1>
+        <div class="statut"><span class="point-vert"></span>Assistant en ligne · Verbier</div>
+      </div>
+    </header>
+    <div class="filet"></div>
+
+    <div class="messages" id="messages" aria-live="polite"></div>
+
+    <div class="rapides" id="rapides">
+      <button type="button">Il reste une chambre ce week-end ?</button>
+      <button type="button">Un créneau au spa demain ?</button>
+      <button type="button">Do you have a ski lesson tomorrow?</button>
+    </div>
+
+    <div class="filet"></div>
+    <form class="saisie" id="formulaire">
+      <div class="champ-zone">
+        <input id="champ" type="text" placeholder="Posez votre question…" aria-label="Votre message" autocomplete="off" maxlength="500">
+      </div>
+      <button id="envoyer" type="submit" aria-label="Envoyer">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M4 12 L20 4 L14 20 L11 13 Z" fill="#1b150a"/></svg>
+      </button>
+    </form>
+    <div class="signature">Démo réalisée par <b>Orbevia</b></div>
+  </section>
+
+  <!-- ===== PLANNING : CALENDRIER PAR MOIS ===== -->
+  <section class="panneau planning" aria-label="Planning de l'hôtel">
+    <header class="entete-cal">
+      <div class="rang">
+        <div class="mois-ligne" id="moisLigne"><span class="titre" id="moisNom"></span><span class="annee" id="moisAnnee"></span></div>
+        <button type="button" class="fleche" id="precedent" aria-label="Mois précédent">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M15 5 L8 12 L15 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="fleche" id="suivant" aria-label="Mois suivant">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M9 5 L16 12 L9 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div class="rang">
+        <div class="statut"><span class="point-vert"></span>Planning en direct</div>
+        <button type="button" class="retour" id="aujourdhui">Aujourd'hui</button>
+      </div>
+    </header>
+    <div class="semaine"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span class="sam">S</span><span class="dim">D</span></div>
+    <div class="mois-zone" id="moisZone">
+      <div class="curseur" id="curseur"></div>
+      <div class="mois" id="mois"></div>
+    </div>
+    <div class="filet"></div>
+    <div class="detail" id="detail"></div>
+  </section>
+
+</main>
+
+<script>
+const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- Ciel : étoiles, neige et léger mouvement avec la souris ---------- */
+const ciel = document.getElementById("ciel");
+const ctx = ciel.getContext("2d");
+const conteneur = document.getElementById("conteneur");
+const massifArriere = document.getElementById("massifArriere");
+const massifAvant = document.getElementById("massifAvant");
+let etoiles = [], flocons = [], L = 0, H = 0, incliner = false;
+let cibleX = 0, cibleY = 0, sx = 0, sy = 0, dernier = 0;
+
+function nouveauFlocon(partout) {
+  const z = Math.random();                               // profondeur : 0 = loin, 1 = près
+  return { x: Math.random() * L, y: partout ? Math.random() * H : -10, z,
+           r: 0.6 + z * 1.9, vy: 0.25 + z * 0.8, p: Math.random() * 6.28 };
 }
+
+function redimensionner() {
+  // sur téléphone, la barre d'adresse change la hauteur : on ne refait pas tout le ciel pour ça
+  if (L === innerWidth && Math.abs(H - innerHeight) < 160) return;
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  L = innerWidth; H = innerHeight;
+  ciel.width = L * dpr; ciel.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  etoiles = Array.from({ length: Math.floor(L * H / 9000) }, () => ({
+    x: Math.random() * L, y: Math.random() * H * 0.56,
+    r: Math.random() * 1.1 + 0.2, v: Math.random() * 0.0012 + 0.0004, p: Math.random() * 6.28
+  }));
+  flocons = Array.from({ length: calme ? 0 : Math.floor(Math.min(110, L / 12)) }, () => nouveauFlocon(true));
+  incliner = !calme && innerWidth > 900 && matchMedia("(hover: hover) and (pointer: fine)").matches;
+  if (!incliner) {
+    cibleX = cibleY = sx = sy = 0;
+    conteneur.style.transform = massifArriere.style.transform = massifAvant.style.transform = "";
+  }
+  if (calme) image(0);
+}
+
+function image(t) {
+  const dt = Math.min(48, t - dernier) / 16.67; dernier = t;
+  sx += (cibleX - sx) * 0.05; sy += (cibleY - sy) * 0.05;       // la souris est suivie en douceur
+
+  ctx.clearRect(0, 0, L, H);
+  ctx.fillStyle = "rgb(255,246,224)";
+  for (const e of etoiles) {
+    ctx.globalAlpha = 0.22 + 0.6 * (0.5 + 0.5 * Math.sin(e.p + t * e.v));
+    ctx.beginPath(); ctx.arc(e.x - sx * 6, e.y - sy * 3, e.r, 0, 6.283); ctx.fill();
+  }
+  ctx.fillStyle = "#ffffff";
+  for (const f of flocons) {
+    f.y += f.vy * dt;
+    f.x += (Math.sin(f.p + t * 0.0006) * 0.35 + 0.12) * (0.4 + f.z) * dt;
+    if (f.y > H + 10) Object.assign(f, nouveauFlocon(false));
+    if (f.x > L + 10) f.x = -10;
+    ctx.globalAlpha = 0.16 + f.z * 0.5;
+    ctx.beginPath(); ctx.arc(f.x - sx * (8 + f.z * 22), f.y - sy * (4 + f.z * 10), f.r, 0, 6.283); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  if (incliner) {
+    conteneur.style.transform = `rotateY(${(sx * 2.4).toFixed(3)}deg) rotateX(${(-sy * 2.4).toFixed(3)}deg)`;
+    massifArriere.style.transform = `translate3d(${(-sx * 8).toFixed(2)}px, ${(-sy * 3).toFixed(2)}px, 0)`;
+    massifAvant.style.transform = `translate3d(${(-sx * 18).toFixed(2)}px, ${(-sy * 6).toFixed(2)}px, 0)`;
+  }
+  if (!calme) requestAnimationFrame(image);
+}
+
+addEventListener("resize", redimensionner);
+addEventListener("pointermove", (e) => {
+  if (!incliner) return;
+  cibleX = (e.clientX / innerWidth - 0.5) * 2;
+  cibleY = (e.clientY / innerHeight - 0.5) * 2;
+});
+document.addEventListener("mouseleave", () => { cibleX = 0; cibleY = 0; });
+redimensionner();
+if (!calme) requestAnimationFrame(image);
 
 /* ---------- Chat ---------- */
 const API = "/.netlify/functions/chat";
@@ -405,12 +560,29 @@ const champ = document.getElementById("champ");
 const bouton = document.getElementById("envoyer");
 const historique = [];
 
+function defiler() { zone.scrollTo({ top: zone.scrollHeight, behavior: calme ? "auto" : "smooth" }); }
+
 function ajouter(texte, qui) {
   const div = document.createElement("div");
   div.className = "msg " + qui;
-  div.textContent = texte;
+  if (qui === "bot" && !calme) {
+    // la réponse de l'assistant apparaît mot après mot
+    const morceaux = texte.split(/(\s+)/).filter(Boolean);
+    const pas = Math.min(28, 1100 / Math.max(1, morceaux.length / 2));
+    let n = 0;
+    for (const m of morceaux) {
+      if (/^\s+$/.test(m)) { div.appendChild(document.createTextNode(m)); continue; }
+      const mot = document.createElement("span");
+      mot.className = "mot";
+      mot.textContent = m;
+      mot.style.animationDelay = Math.round(180 + n++ * pas) + "ms";
+      div.appendChild(mot);
+    }
+  } else {
+    div.textContent = texte;
+  }
   zone.appendChild(div);
-  zone.scrollTop = zone.scrollHeight;
+  defiler();
   return div;
 }
 
@@ -419,14 +591,14 @@ function points() {
   div.className = "msg bot ecrit";
   div.innerHTML = "<span></span><span></span><span></span>";
   zone.appendChild(div);
-  zone.scrollTop = zone.scrollHeight;
+  defiler();
   return div;
 }
 
 async function envoyer(texte) {
   texte = texte.trim();
   if (!texte || bouton.disabled) return;
-  document.getElementById("rapides").style.display = "none";
+  document.getElementById("rapides").classList.add("cache");
   ajouter(texte, "moi");
   historique.push({ role: "user", content: texte });
   champ.value = "";
@@ -447,7 +619,7 @@ async function envoyer(texte) {
     recevoir(data, true);
   } catch (e) {
     attente.remove();
-    ajouter("Oups, la connexion a échoué. Réessayez dans un instant.", "bot");
+    ajouter("La connexion a échoué. Réessayez dans un instant.", "bot");
   }
   bouton.disabled = false;
   champ.focus();
@@ -456,12 +628,17 @@ async function envoyer(texte) {
 formulaire.addEventListener("submit", (e) => { e.preventDefault(); envoyer(champ.value); });
 document.querySelectorAll(".rapides button").forEach((b) => b.addEventListener("click", () => envoyer(b.textContent)));
 
-setTimeout(() => ajouter("Bonjour et bienvenue à l'Hôtel Le Mont-Fort ! ✨\nJe réponds à vos questions et je peux réserver une chambre, un soin au spa ou un cours de ski, dans la langue de votre choix.", "bot"), 700);
+// le message d'accueil arrive juste après l'ouverture
+setTimeout(() => ajouter("Bonjour et bienvenue à l'Hôtel Le Mont-Fort ! ✨\nJe réponds à vos questions et je peux réserver une chambre, un soin au spa ou un cours de ski, dans la langue de votre choix.", "bot"), calme ? 300 : 2900);
 
 /* ---------- Planning : calendrier par mois ---------- */
-const PALETTE = ["#d4af37", "#b79cff", "#4fd1c5", "#6aa8ff", "#f08fb0", "#9ad27a"];
+const PALETTE = ["#d9bd7a", "#b9a2f5", "#63d2c6", "#7fb0f5", "#f09ab8", "#a5d68a"];
 const grille = document.getElementById("mois");
 const detail = document.getElementById("detail");
+const curseur = document.getElementById("curseur");
+const moisLigne = document.getElementById("moisLigne");
+const moisNom = document.getElementById("moisNom");
+const moisAnnee = document.getElementById("moisAnnee");
 
 let reservations = { chambres: [], activites: [] };
 let config = { chambres: {}, activites: {} };
@@ -479,6 +656,13 @@ const court = (jour) => { const [, m, j] = jour.split("-").map(Number); return `
 const jourLong = (d) => d.toLocaleDateString("fr-CH", { weekday: "long", day: "numeric", month: "long" });
 const echap = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const majuscule = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+// Relance une animation CSS sur un élément
+function rejouer(el, classe) {
+  el.classList.remove("vers-suivant", "vers-precedent", "titre-monte", "titre-descend", "entre");
+  void el.offsetWidth;
+  el.classList.add(classe);
+}
 
 let choisi = iso(new Date());
 let vue = { annee: new Date().getFullYear(), mois: new Date().getMonth() };
@@ -519,6 +703,17 @@ function bandes(jour) {
   }).join("");
 }
 
+// Le cadre doré glisse jusqu'au jour choisi
+function placerCurseur() {
+  const c = grille.querySelector(".jour.choisi");
+  if (!c) { curseur.style.opacity = 0; return; }
+  curseur.style.width = c.offsetWidth + "px";
+  curseur.style.height = c.offsetHeight + "px";
+  curseur.style.transform = `translate(${c.offsetLeft}px, ${c.offsetTop}px)`;
+  curseur.style.opacity = 1;
+  if (!curseur.classList.contains("anime")) requestAnimationFrame(() => curseur.classList.add("anime"));
+}
+
 function dessinerMois(sens) {
   const aujourdhui = iso(new Date());
   const premier = new Date(vue.annee, vue.mois, 1);
@@ -526,8 +721,12 @@ function dessinerMois(sens) {
   const nbJours = new Date(vue.annee, vue.mois + 1, 0).getDate();
   const cases = Math.ceil((decalage + nbJours) / 7) * 7;
 
-  document.getElementById("moisNom").textContent = premier.toLocaleDateString("fr-CH", { month: "long" });
-  document.getElementById("moisAnnee").textContent = vue.annee;
+  const nom = premier.toLocaleDateString("fr-CH", { month: "long" });
+  if (moisNom.textContent !== nom || moisAnnee.textContent !== String(vue.annee)) {
+    moisNom.textContent = nom;
+    moisAnnee.textContent = vue.annee;
+    rejouer(moisLigne, sens < 0 ? "titre-descend" : "titre-monte");
+  }
 
   let html = "";
   for (let i = 0; i < cases; i++) {
@@ -540,35 +739,33 @@ function dessinerMois(sens) {
     if (jour === aujourdhui) classes.push("auj");
     if (jour === choisi) classes.push("choisi");
     if (joursFlash.has(jour)) classes.push("flash");
-    html += `<button type="button" class="${classes.join(" ")}" data-jour="${jour}" aria-label="${jourLong(d)}">` +
+    html += `<button type="button" class="${classes.join(" ")}" style="--i:${i}" data-jour="${jour}" aria-label="${jourLong(d)}">` +
             `<span class="num">${d.getDate()}</span><span class="bandes">${bandes(jour)}</span></button>`;
   }
   grille.innerHTML = html;
   joursFlash.clear();
 
-  grille.classList.remove("vers-suivant", "vers-precedent");
-  if (sens) {
-    void grille.offsetWidth;                                           // relance l'animation
-    grille.classList.add(sens > 0 ? "vers-suivant" : "vers-precedent");
-  }
+  if (sens) rejouer(grille, sens > 0 ? "vers-suivant" : "vers-precedent");
+  else grille.classList.remove("vers-suivant", "vers-precedent");
+  placerCurseur();
   dessinerDetail();
 }
 
 function ligneEvenement(cat, r, infos) {
-  const badge = nouveaux.has(r) ? '<span class="badge">Nouveau</span>' : "";
+  const badge = nouveaux.has(r) ? '<span class="badge">nouveau</span>' : "";
   return `<div class="evenement"><i class="trait" style="background:${cat.couleur}"></i><div>` +
-         `<div class="quoi">${echap(cat.nom)} · ${echap(r.nom)}${badge}</div>` +
+         `<div class="qui">${echap(r.nom)}${badge}</div>` +
          `<div class="infos">${echap(infos)}</div></div></div>`;
 }
 
 function dessinerDetail() {
-  let html = `<h3>${jourLong(versDate(choisi))}</h3>`;
+  let html = `<h2>${jourLong(versDate(choisi))}</h2>`;
   if (!charge) {
-    detail.innerHTML = html + `<p class="rien" style="margin-top:10px">${messagePlanning}</p>`;
+    detail.innerHTML = html + `<p class="rien">${messagePlanning}</p>`;
     return;
   }
 
-  html += '<div class="petit">Places libres</div><div class="dispos">' + categories.map((cat) => {
+  html += '<p class="etiquette">Places libres</p><div class="dispos">' + categories.map((cat) => {
     const c = places(cat, choisi);
     return `<span class="pastille ${etat(c)}"><i class="puce" style="background:${cat.couleur}"></i>` +
            `${echap(cat.nom)} ${c.libres > 0 ? c.libres + "/" + c.total : "complet"}</span>`;
@@ -579,17 +776,18 @@ function dessinerDetail() {
     if (cat.chambre) {
       for (const r of nuitsDe(cat.cle, choisi)) {
         const nuits = Math.round((versDate(r.depart) - versDate(r.arrivee)) / 86400000);
-        lignes.push(ligneEvenement(cat, r, `du ${court(r.arrivee)} au ${court(r.depart)} · ${nuits} nuit${nuits > 1 ? "s" : ""}`));
+        lignes.push(ligneEvenement(cat, r, `${cat.nom}, du ${court(r.arrivee)} au ${court(r.depart)}, ${nuits} nuit${nuits > 1 ? "s" : ""}`));
       }
     } else {
       for (const r of creneauxDe(cat.cle, choisi).sort((a, b) => a.heure.localeCompare(b.heure))) {
-        lignes.push(ligneEvenement(cat, r, r.heure));
+        lignes.push(ligneEvenement(cat, r, `${cat.nom} à ${r.heure}`));
       }
     }
   }
-  html += '<div class="petit">Réservations</div>' +
-          (lignes.length ? lignes.join("") : '<p class="rien">Aucune réservation ce jour-là.</p>');
+  html += lignes.length ? lignes.join("") : '<p class="rien">Aucune réservation ce jour-là.</p>';
   detail.innerHTML = html;
+  detail.scrollTop = 0;
+  rejouer(detail, "entre");
 }
 
 // Va sur un jour précis (et sur son mois). Renvoie le sens du déplacement.
@@ -601,6 +799,18 @@ function allerA(jour) {
   return Math.sign(ecart);
 }
 
+// Clic sur un jour : dans le même mois, seul le cadre doré glisse
+function choisirJour(jour) {
+  const d = versDate(jour);
+  if (d.getFullYear() !== vue.annee || d.getMonth() !== vue.mois) { dessinerMois(allerA(jour)); return; }
+  choisi = jour;
+  grille.querySelectorAll(".jour.choisi").forEach((b) => b.classList.remove("choisi"));
+  const b = grille.querySelector(`[data-jour="${jour}"]`);
+  if (b) b.classList.add("choisi");
+  placerCurseur();
+  dessinerDetail();
+}
+
 function changerMois(n) {
   const d = new Date(vue.annee, vue.mois + n, 1);
   vue = { annee: d.getFullYear(), mois: d.getMonth() };
@@ -610,7 +820,7 @@ function changerMois(n) {
 // Reçoit le planning du serveur. Si l'assistant vient de réserver, on saute sur le bon jour.
 function recevoir(data, signaler) {
   if (!data || !data.reservations || !data.config) return;
-  const avant = reservations;
+  const ancien = reservations;
   const dejaCharge = charge;
   reservations = data.reservations;
   config = data.config;
@@ -621,8 +831,8 @@ function recevoir(data, signaler) {
 
   let sens = 0;
   if (signaler && dejaCharge) {
-    const chambres = reservations.chambres.slice(avant.chambres.length);
-    const activites = reservations.activites.slice(avant.activites.length);
+    const chambres = reservations.chambres.slice(ancien.chambres.length);
+    const activites = reservations.activites.slice(ancien.activites.length);
     for (const r of chambres) {
       nouveaux.add(r);
       for (let j = r.arrivee, n = 0; j < r.depart && n < 60; j = decaler(j, 1), n++) joursFlash.add(j);
@@ -640,7 +850,7 @@ async function chargerPlanning() {
     recevoir(await r.json(), false);
     if (!charge) throw new Error("planning vide");
   } catch (e) {
-    messagePlanning = "Planning indisponible pour le moment.";
+    messagePlanning = "Le planning ne répond pas. Rechargez la page pour réessayer.";
     dessinerMois();
   }
 }
@@ -648,11 +858,12 @@ async function chargerPlanning() {
 // Clics : un jour, les flèches, le bouton Aujourd'hui
 grille.addEventListener("click", (e) => {
   const b = e.target.closest(".jour");
-  if (b) dessinerMois(allerA(b.dataset.jour));
+  if (b) choisirJour(b.dataset.jour);
 });
 document.getElementById("precedent").addEventListener("click", () => changerMois(-1));
 document.getElementById("suivant").addEventListener("click", () => changerMois(1));
-document.getElementById("aujourdhui").addEventListener("click", () => dessinerMois(allerA(iso(new Date()))));
+document.getElementById("aujourdhui").addEventListener("click", () => choisirJour(iso(new Date())));
+addEventListener("resize", placerCurseur);
 
 // Sur téléphone : glisser le doigt à gauche ou à droite pour changer de mois
 let departX = null;
@@ -666,6 +877,7 @@ grille.addEventListener("touchend", (e) => {
 
 dessinerMois();
 chargerPlanning();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(placerCurseur);
 </script>
 </body>
 </html>
