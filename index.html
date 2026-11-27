@@ -15,6 +15,9 @@
     --bord: rgba(212, 175, 55, 0.35);
     --texte: #f4f1e8;
     --doux: #a9a49a;
+    --libre: #4ade80;
+    --presque: #f3b54a;
+    --complet: #ef5b5b;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
@@ -47,17 +50,26 @@
   /* ---------- Montagnes ---------- */
   .montagnes { position: fixed; bottom: 0; left: 0; width: 100%; z-index: 1; pointer-events: none; }
 
+  /* ---------- Disposition : chat + planning côte à côte ---------- */
+  .conteneur {
+    position: relative; z-index: 2;
+    display: flex; gap: 24px; align-items: stretch;
+    height: min(680px, calc(100vh - 40px));
+  }
+
   /* ---------- Carte de chat en verre 3D ---------- */
-  .scene { position: relative; z-index: 2; width: min(440px, calc(100vw - 32px)); height: min(680px, calc(100vh - 40px)); }
-  .carte {
-    width: 100%; height: 100%;
-    display: flex; flex-direction: column;
+  .scene { position: relative; width: min(440px, calc(100vw - 32px)); height: 100%; }
+  .carte, .planning {
     background: var(--verre);
     backdrop-filter: blur(22px) saturate(140%);
     -webkit-backdrop-filter: blur(22px) saturate(140%);
     border: 1px solid var(--bord);
     border-radius: 26px;
     box-shadow: 0 30px 80px rgba(0,0,0,0.65), 0 0 0 1px rgba(255,255,255,0.04) inset, 0 0 40px rgba(212,175,55,0.08);
+  }
+  .carte {
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column;
     transform-style: preserve-3d;
     transition: transform 0.15s ease-out;
     animation: arrivee 1s cubic-bezier(.2,.9,.3,1.2) both;
@@ -169,8 +181,55 @@
   .signature { text-align: center; font-size: 0.7rem; color: #6f6b63; padding-bottom: 10px; letter-spacing: 0.5px; }
   .signature b { color: var(--or); font-weight: 600; }
 
+  /* ---------- Planning en direct ---------- */
+  .planning {
+    width: 400px; height: 100%;
+    display: flex; flex-direction: column; overflow: hidden;
+    animation: arrivee 1s 0.2s cubic-bezier(.2,.9,.3,1.2) both;
+  }
+  .planning .entete { transform: none; }
+  .planning .sous-titre { font-size: 0.78rem; color: var(--doux); margin-top: 2px; }
+  .legende { display: flex; gap: 14px; padding: 12px 20px 4px; font-size: 0.72rem; color: var(--doux); flex-wrap: wrap; }
+  .legende i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+  .grille {
+    flex: 1; overflow-y: auto; padding: 8px 16px 16px;
+    scrollbar-width: thin; scrollbar-color: rgba(212,175,55,0.3) transparent;
+  }
+  table { width: 100%; border-collapse: separate; border-spacing: 0 6px; }
+  th {
+    font-size: 0.7rem; font-weight: 500; color: var(--doux);
+    text-align: center; padding-bottom: 2px; position: sticky; top: 0;
+    background: rgba(14,16,24,0.92);
+  }
+  th:first-child { text-align: left; }
+  td.jour { font-size: 0.8rem; white-space: nowrap; padding-right: 6px; }
+  td.jour b { color: var(--or-clair); font-weight: 600; }
+  td.case { text-align: center; padding: 2px 3px; }
+  .pastille {
+    display: inline-block; min-width: 38px; padding: 6px 0; border-radius: 10px;
+    font-size: 0.78rem; font-weight: 600;
+    background: rgba(255,255,255,0.04); border: 1px solid;
+    transition: all 0.4s;
+  }
+  .pastille.libre   { color: var(--libre);   border-color: rgba(74,222,128,0.35); background: rgba(74,222,128,0.08); }
+  .pastille.presque { color: var(--presque); border-color: rgba(243,181,74,0.4);  background: rgba(243,181,74,0.1); }
+  .pastille.complet { color: var(--complet); border-color: rgba(239,91,91,0.4);   background: rgba(239,91,91,0.1); }
+  .pastille.flash { animation: flash 1.4s ease-out; }
+  @keyframes flash {
+    0%   { transform: scale(1); box-shadow: 0 0 0 0 rgba(212,175,55,0.9); }
+    35%  { transform: scale(1.3); box-shadow: 0 0 0 6px rgba(212,175,55,0.35); }
+    100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(212,175,55,0); }
+  }
+  .info-planning { text-align: center; font-size: 0.7rem; color: #6f6b63; padding: 0 16px 12px; }
+
+  /* ---------- Téléphone et petit écran ---------- */
+  @media (max-width: 900px) {
+    body { overflow-y: auto; align-items: flex-start; padding: 16px 0; perspective: none; }
+    .conteneur { flex-direction: column; height: auto; }
+    .scene { height: min(640px, calc(100vh - 32px)); }
+    .planning { width: min(440px, calc(100vw - 32px)); height: 520px; }
+  }
   @media (max-width: 500px) {
-    .scene { height: calc(100vh - 24px); }
     .halo { width: 320px; height: 320px; }
   }
 </style>
@@ -190,34 +249,61 @@
   <path fill="url(#m2)" d="M0,280 L180,200 L320,250 L460,170 L620,260 L760,190 L900,250 L1050,180 L1200,250 L1340,200 L1440,240 L1440,320 L0,320 Z"/>
 </svg>
 
-<div class="scene">
-  <div class="carte" id="carte">
+<div class="conteneur">
+
+  <!-- ===== CHAT ===== -->
+  <div class="scene">
+    <div class="carte" id="carte">
+      <div class="entete">
+        <div class="logo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M2 20 L9 7 L13 13 L16 9 L22 20 Z" stroke="#d4af37" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 7 L7.5 10 L10.5 10 Z" fill="#f4f1e8"/></svg>
+        </div>
+        <div>
+          <div class="titre">Hôtel Le Mont-Fort</div>
+          <div class="statut"><span class="point-vert"></span>Assistant en ligne · Verbier</div>
+        </div>
+      </div>
+
+      <div class="messages" id="messages"></div>
+
+      <div class="rapides" id="rapides">
+        <button>Il reste une chambre ce week-end ?</button>
+        <button>Un créneau au spa demain ?</button>
+        <button>Do you have a ski lesson tomorrow?</button>
+      </div>
+
+      <form class="saisie" id="formulaire">
+        <input id="champ" type="text" placeholder="Posez votre question…" autocomplete="off" maxlength="500">
+        <button id="envoyer" type="submit" aria-label="Envoyer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 12 L20 4 L14 20 L11 13 Z" fill="#14110a"/></svg>
+        </button>
+      </form>
+      <div class="signature">Démo réalisée par <b>Orbevia</b></div>
+    </div>
+  </div>
+
+  <!-- ===== PLANNING EN DIRECT ===== -->
+  <div class="planning">
     <div class="entete">
       <div class="logo">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M2 20 L9 7 L13 13 L16 9 L22 20 Z" stroke="#d4af37" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 7 L7.5 10 L10.5 10 Z" fill="#f4f1e8"/></svg>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="3" stroke="#d4af37" stroke-width="1.6"/><path d="M3 10 H21 M8 3 V7 M16 3 V7" stroke="#d4af37" stroke-width="1.6" stroke-linecap="round"/></svg>
       </div>
       <div>
-        <div class="titre">Hôtel Le Mont-Fort</div>
-        <div class="statut"><span class="point-vert"></span>Assistant en ligne · Verbier</div>
+        <div class="titre">Planning</div>
+        <div class="statut"><span class="point-vert"></span>Mis à jour en direct</div>
       </div>
     </div>
-
-    <div class="messages" id="messages"></div>
-
-    <div class="rapides" id="rapides">
-      <button>Il reste une chambre ce week-end ?</button>
-      <button>What time is check-in?</button>
-      <button>Gibt es einen Parkplatz?</button>
+    <div class="legende">
+      <span><i style="background:var(--libre)"></i>Libre</span>
+      <span><i style="background:var(--presque)"></i>Presque plein</span>
+      <span><i style="background:var(--complet)"></i>Complet</span>
     </div>
-
-    <form class="saisie" id="formulaire">
-      <input id="champ" type="text" placeholder="Posez votre question…" autocomplete="off" maxlength="500">
-      <button id="envoyer" type="submit" aria-label="Envoyer">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 12 L20 4 L14 20 L11 13 Z" fill="#14110a"/></svg>
-      </button>
-    </form>
-    <div class="signature">Démo réalisée par <b>Orbevia</b></div>
+    <div class="grille">
+      <table id="calendrier"><tr><td class="jour" style="color:var(--doux)">Chargement du planning…</td></tr></table>
+    </div>
+    <div class="info-planning">Places libres par jour · les cases changent quand l'assistant réserve</div>
   </div>
+
 </div>
 
 <script>
@@ -247,7 +333,7 @@ redimensionner(); requestAnimationFrame(dessiner);
 /* ---------- Inclinaison 3D avec la souris ---------- */
 const carte = document.getElementById("carte");
 setTimeout(() => { carte.style.animation = "none"; }, 1000);
-if (matchMedia("(hover: hover)").matches) {
+if (matchMedia("(hover: hover)").matches && innerWidth > 900) {
   addEventListener("mousemove", (ev) => {
     const x = (ev.clientX / innerWidth - 0.5) * 2;
     const y = (ev.clientY / innerHeight - 0.5) * 2;
@@ -257,6 +343,7 @@ if (matchMedia("(hover: hover)").matches) {
 }
 
 /* ---------- Chat ---------- */
+const API = "/.netlify/functions/chat";
 const zone = document.getElementById("messages");
 const formulaire = document.getElementById("formulaire");
 const champ = document.getElementById("champ");
@@ -292,7 +379,7 @@ async function envoyer(texte) {
   const attente = points();
 
   try {
-    const r = await fetch("/.netlify/functions/chat", {
+    const r = await fetch(API, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ messages: historique.slice(-10) })
@@ -302,6 +389,7 @@ async function envoyer(texte) {
     const reponse = data.reponse || "Désolé, je n'arrive pas à répondre pour le moment. Vous pouvez appeler la réception, ouverte 24h/24.";
     ajouter(reponse, "bot");
     if (data.reponse) historique.push({ role: "assistant", content: reponse });
+    if (data.calendrier) afficherCalendrier(data.calendrier);
   } catch (e) {
     attente.remove();
     ajouter("Oups, la connexion a échoué. Réessayez dans un instant.", "bot");
@@ -313,7 +401,53 @@ async function envoyer(texte) {
 formulaire.addEventListener("submit", (e) => { e.preventDefault(); envoyer(champ.value); });
 document.querySelectorAll(".rapides button").forEach((b) => b.addEventListener("click", () => envoyer(b.textContent)));
 
-setTimeout(() => ajouter("Bonjour et bienvenue à l'Hôtel Le Mont-Fort ! ✨\nJe réponds à vos questions sur les chambres, les prix, le spa ou la navette pour les pistes, dans la langue de votre choix.", "bot"), 700);
+setTimeout(() => ajouter("Bonjour et bienvenue à l'Hôtel Le Mont-Fort ! ✨\nJe réponds à vos questions et je peux réserver une chambre, un soin au spa ou un cours de ski, dans la langue de votre choix.", "bot"), 700);
+
+/* ---------- Planning en direct ---------- */
+const COLONNES = [
+  { cle: "standard", nom: "Standard" },
+  { cle: "suite", nom: "Suite" },
+  { cle: "spa", nom: "Spa" },
+  { cle: "cours de ski", nom: "Ski" }
+];
+const JOURS = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
+let ancien = null;
+
+function etat(c) {
+  if (c.libres <= 0) return "complet";
+  if (c.libres / c.total <= 0.34) return "presque";
+  return "libre";
+}
+
+function afficherCalendrier(jours) {
+  let html = "<tr><th>Jour</th>" + COLONNES.map(c => `<th>${c.nom}</th>`).join("") + "</tr>";
+  jours.forEach((j, i) => {
+    const d = new Date(j.date + "T12:00:00");
+    html += `<tr><td class="jour">${JOURS[d.getDay()]} <b>${d.getDate()}.${d.getMonth() + 1}</b></td>`;
+    for (const col of COLONNES) {
+      const c = j[col.cle] || { libres: 0, total: 0 };
+      const avant = ancien?.[i]?.[col.cle];
+      const flash = avant && avant.libres !== c.libres ? " flash" : "";
+      html += `<td class="case"><span class="pastille ${etat(c)}${flash}" title="${c.libres} libre(s) sur ${c.total}">${c.libres > 0 ? c.libres : "✕"}</span></td>`;
+    }
+    html += "</tr>";
+  });
+  document.getElementById("calendrier").innerHTML = html;
+  ancien = jours;
+}
+
+async function chargerCalendrier() {
+  try {
+    const r = await fetch(API);
+    const data = await r.json();
+    if (data.calendrier) afficherCalendrier(data.calendrier);
+  } catch (e) {
+    document.getElementById("calendrier").innerHTML =
+      '<tr><td class="jour" style="color:var(--doux)">Planning indisponible pour le moment.</td></tr>';
+  }
+}
+chargerCalendrier();
+setInterval(chargerCalendrier, 30000);
 </script>
 </body>
 </html>
